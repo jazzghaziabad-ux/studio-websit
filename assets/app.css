@@ -170,3 +170,12 @@ blockquote { margin: .75rem 0 0; font-family: var(--display); font-size: 1.3rem;
   .site-header, .footer, .no-print, .subnav { display: none !important; }
   .doc { border: 0; padding: 0; }
 }
+
+/* Sign-in page: tabs and text-style buttons */
+.auth-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,.15); }
+.auth-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: .6rem 1rem; margin-bottom: -1px; font: inherit; font-weight: 500; color: inherit; opacity: .6; cursor: pointer; }
+.auth-tab.is-active { opacity: 1; border-bottom-color: var(--gold); }
+.auth-tab:hover { opacity: 1; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkish:hover { opacity: .7; }
