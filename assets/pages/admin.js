@@ -675,6 +675,75 @@ const SETTING_GROUPS = [
   ["Downloads and media", (k) => k.startsWith("download_") || k.includes("mime") || k.startsWith("max_") || k.includes("albums") || ["preview_before_payment", "originals_require", "repeat_download_counts"].includes(k)],
   ["Bookings, quotations and tax", () => true],
 ];
+// Friendly editors: plain fields and add/remove/reorder lists instead of JSON.
+const SIMPLE_GROUPS = [
+  { id: "biz", title: "Business details", help: "Shown in the header, footer, contact page and emails.", fields: [
+    ["business_name", "Business name", "text", "Jazz Photography"], ["business_phone", "Phone", "tel", "+91 99901 83100"],
+    ["business_whatsapp", "WhatsApp number", "tel", "9990183100"], ["business_email", "Email", "email", "enquiry@jazzphotography.in"],
+    ["social_instagram", "Instagram link", "url", "https://instagram.com/…"], ["social_youtube", "YouTube link", "url", "https://youtube.com/@…"],
+    ["social_facebook", "Facebook link", "url", "https://facebook.com/…"]] },
+  { id: "pay", title: "UPI payments", help: "Customers see a UPI QR code and a “Pay with UPI app” button on their booking page once they accept a quotation.", fields: [
+    ["upi_id", "UPI ID", "text", "yourname@okaxis"], ["upi_payee_name", "Name shown in UPI apps", "text", "Jazz Photography"],
+    ["advance_percent", "Advance % of quotation", "number", "30"]] },
+  { id: "hero", title: "Homepage text", help: "Put a word between *stars* to show it in the handwritten script font, e.g. Your Story, *Beautifully* Told.", fields: [
+    ["hero_heading", "Main heading", "text", "Your Story, *Beautifully* Told."], ["hero_subheading", "Line under the heading", "textarea", ""],
+    ["hero_image_url", "Cover photo link (optional)", "url", "https://…/cover.jpg"], ["about_heading", "About heading", "text", ""], ["about_text", "About text", "textarea", ""]] },
+];
+const LIST_EDITORS = [
+  { key: "faq", title: "FAQ", add: "Add question", fields: [["q", "Question", "text"], ["a", "Answer", "textarea"]] },
+  { key: "why_choose_us", title: "Why choose us", add: "Add reason", fields: [["title", "Title", "text"], ["text", "Text", "textarea"]] },
+  { key: "featured_stories", title: "Wedding stories", add: "Add story", fields: [["title", "Couple / title", "text", "Priya & Rohan"], ["place", "City", "text", "Jaipur"], ["year", "Year", "text", "2025"],
+    ["text", "One line about it", "textarea"], ["cover", "Cover photo link", "url", "https://…/cover.jpg"], ["link", "Story link (optional)", "url", "https://instagram.com/p/…"]] },
+  { key: "portfolio_images", title: "Portfolio photos", add: "Add photo", help: "First 3–4 photos also make the homepage photo mosaic.", fields: [["url", "Photo link", "url", "https://…/photo.jpg"], ["alt", "Short description", "text", "Bride at the varmala"]] },
+  { key: "featured_videos", title: "Films (YouTube)", add: "Add film", help: "Paste the full YouTube link — the video ID is taken from it.", fields: [["youtube_id", "YouTube link", "text", "https://youtu.be/…"], ["title", "Title", "text", "Priya & Rohan — Highlight Film"]] },
+  { key: "service_areas", title: "Cities we cover (scrolling strip)", add: "Add city", scalar: true, fields: [["v", "City", "text", "Noida"]] },
+  { key: "press_mentions", title: "Featured in & awards", add: "Add mention", help: "Only real mentions or awards. The section is hidden while this list is empty.", fields: [["name", "Name", "text", "WedMeGood"], ["url", "Link (optional)", "url", "https://…"]] },
+];
+function leRow(ed, item = {}) {
+  const v = (n) => (ed.scalar ? (typeof item === "string" ? item : "") : (typeof item === "string" && n === "name" ? item : item?.[n] ?? ""));
+  return html`<li class="le-row"><div class="le-fields">${ed.fields.map(([n, label, type, ph]) => html`<label class="field ${type === "textarea" ? "span2" : ""}"><span>${label}</span>
+      ${type === "textarea" ? html`<textarea class="input" data-f="${n}" rows="2" style="min-height:3.2rem">${v(n)}</textarea>`
+        : html`<input class="input" data-f="${n}" type="${type === "url" ? "url" : "text"}" value="${v(n)}" placeholder="${ph ?? ""}">`}</label>`)}</div>
+    <div class="le-tools"><button type="button" class="btn btn-line btn-sm" data-le="up" aria-label="Move up">↑</button><button type="button" class="btn btn-line btn-sm" data-le="down" aria-label="Move down">↓</button>
+      <button type="button" class="btn btn-line btn-sm" data-le="del">Remove</button></div></li>`;
+}
+function listEditor(ed, value) {
+  const items = Array.isArray(value) ? value : [];
+  return html`<details class="le card"><summary><span>${ed.title}</span><span class="muted small">${items.length} item${items.length === 1 ? "" : "s"}</span></summary>
+    <form data-action="saveList" data-key="${ed.key}" style="margin-top:1rem">
+      ${ed.help ? html`<p class="muted small" style="margin-bottom:.75rem">${ed.help}</p>` : ""}
+      <ol class="le-rows">${items.map((it) => leRow(ed, it))}</ol>
+      <template>${leRow(ed)}</template>
+      <div class="btn-row" style="margin-top:.75rem;align-items:center"><button type="button" class="btn btn-line btn-sm" data-le="add">+ ${ed.add}</button>
+        <button class="btn btn-solid btn-sm">Save</button></div>${msg}
+    </form></details>`;
+}
+function simpleGroup(g, cur) {
+  const v = (k) => (cur[k] === null || cur[k] === undefined ? "" : typeof cur[k] === "string" || typeof cur[k] === "number" ? String(cur[k]) : "");
+  return html`<details class="le card"><summary><span>${g.title}</span></summary>
+    <form data-action="saveFields" data-keys="${g.fields.map((f) => f[0]).join(",")}" class="form-grid two" style="margin-top:1rem">
+      <p class="muted small span2">${g.help}</p>
+      ${g.fields.map(([k, label, type, ph]) => html`<label class="field ${type === "textarea" ? "span2" : ""}"><span>${label}</span>
+        ${type === "textarea" ? html`<textarea class="input" name="${k}" rows="3">${v(k)}</textarea>`
+          : html`<input class="input" name="${k}" type="${type}" value="${v(k)}" placeholder="${ph}" ${type === "number" ? raw('min="1" max="100" step="1"') : ""}>`}</label>`)}
+      <div class="span2"><button class="btn btn-solid btn-sm">Save</button>${msg}</div>
+    </form></details>`;
+}
+/** Update a setting, creating it if it does not exist yet. */
+async function putSetting(key, value) {
+  const now = new Date().toISOString();
+  const data = await db(sb.from("settings").update({ value, updated_by: profile.id, updated_at: now }).eq("key", key).select("key"));
+  if (data?.length) return true;
+  const { error } = await sb.from("settings").insert({ key, value, is_public: true, updated_by: profile.id, updated_at: now });
+  return !error;
+}
+const youtubeId = (s) => {
+  const t = String(s ?? "").trim();
+  const m = t.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : /^[A-Za-z0-9_-]{6,}$/.test(t) ? t : "";
+};
+const isHttp = (u) => !u || /^https?:\/\/\S+$/i.test(u);
+
 async function settings() {
   if (!isSuper) return layout("settings", "Settings", html`<p class="notice">Only a super administrator can change settings.</p>`);
   const list = await rows(sb.from("settings").select("key, value, description, is_public, updated_at").order("key"));
@@ -708,6 +777,11 @@ async function settings() {
         </div>${msg}
       </form>
     </section>
+    <section style="margin-bottom:2.5rem">${h2("Website content")}
+      <p class="muted small" style="margin:.35rem 0 1rem">Edit with plain boxes — add, remove and reorder items, then press Save. Changes show on the website straight away.</p>
+      <div class="le-wrap">${SIMPLE_GROUPS.map((g) => simpleGroup(g, cur))}${LIST_EDITORS.map((ed) => listEditor(ed, cur[ed.key]))}</div>
+    </section>
+    <details style="margin-bottom:1rem"><summary style="cursor:pointer;font-weight:600">Advanced: all settings as raw values</summary><div style="margin-top:1rem">
     <p class="measure muted" style="margin-bottom:2rem">Values are JSON: text in double quotes (<code>"My Studio"</code>), numbers plain (<code>5</code>), switches <code>true</code> / <code>false</code>.
       Lists such as <code>faq</code> use <code>[{"q":"Question?","a":"Answer."}]</code>. Settings marked public appear on the website.</p>
     ${SETTING_GROUPS.map(([title, match]) => {
@@ -720,8 +794,62 @@ async function settings() {
           <textarea class="input" name="value" style="min-height:7rem;font-family:ui-monospace,monospace;font-size:.85rem" aria-label="${`Value for ${r.key}`}">${JSON.stringify(r.value, null, 2)}</textarea>
           <div class="btn-row" style="align-items:center"><button class="btn btn-solid btn-sm">Save</button><span class="muted small">Last changed ${fmtDateTime(r.updated_at)}</span></div>${msg}</form>
       </details></li>`)}</ul></section>` : "";
-    })}`);
+    })}</div></details>`);
 }
+ACTIONS.saveFields = async (f, d) => {
+  const keys = d.keys.split(",");
+  const failed = [];
+  for (const key of keys) {
+    let value = val(f, key);
+    if (key === "advance_percent") {
+      value = value === "" ? 30 : Number(value);
+      if (!(value >= 1 && value <= 100)) fail("Advance % must be between 1 and 100.");
+    } else if (/^social_|_url$/.test(key) && !isHttp(value)) {
+      fail(`${key.replace(/_/g, " ")} must be a full link starting with https://`);
+    } else if (key === "upi_id" && value && !/^[\w.\-]{2,}@[a-zA-Z][\w.\-]*$/.test(value)) {
+      fail("UPI ID looks wrong — it should look like name@okaxis or 9990183100@ybl.");
+    }
+    if (!(await putSetting(key, value))) failed.push(key);
+  }
+  if (failed.length) fail(`Not saved: ${failed.join(", ")}. Run jazz-new-settings.sql once in Supabase, then try again.`);
+  return "Saved. The website now shows the new details.";
+};
+ACTIONS.saveList = async (f, d) => {
+  const ed = LIST_EDITORS.find((x) => x.key === d.key);
+  const rows = [...f.querySelectorAll(".le-rows > .le-row")];
+  const out = [];
+  rows.forEach((row, i) => {
+    const get = (n) => String(row.querySelector(`[data-f="${n}"]`)?.value ?? "").trim();
+    if (ed.scalar) { const v = get("v"); if (v) out.push(v); return; }
+    const item = Object.fromEntries(ed.fields.map(([n]) => [n, get(n)]));
+    if (Object.values(item).every((x) => !x)) return; // empty row
+    for (const [n, label, type] of ed.fields) if (type === "url" && !isHttp(item[n])) fail(`Item ${i + 1}: “${label}” must be a full link starting with https://`);
+    if (ed.key === "faq" && (!item.q || !item.a)) fail(`Item ${i + 1}: enter both the question and the answer.`);
+    if (ed.key === "featured_videos") { item.youtube_id = youtubeId(item.youtube_id); if (!item.youtube_id) fail(`Item ${i + 1}: that is not a YouTube link.`); }
+    if (ed.key === "portfolio_images" && !item.url) fail(`Item ${i + 1}: add the photo link.`);
+    if (ed.key === "featured_stories" && !item.title) fail(`Item ${i + 1}: add the couple name / title.`);
+    if (ed.key === "press_mentions" && !item.name) fail(`Item ${i + 1}: add the name.`);
+    Object.keys(item).forEach((k) => { if (item[k] === "") delete item[k]; });
+    out.push(item);
+  });
+  if (!(await putSetting(d.key, out))) fail(`Not saved. Run jazz-new-settings.sql once in Supabase, then try again.`);
+  return `Saved ${ed.title.toLowerCase()} (${out.length} item${out.length === 1 ? "" : "s"}).`;
+};
+// Add / remove / reorder rows in list editors (nothing is saved until Save is pressed).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-le]");
+  if (!b) return;
+  const form = b.closest("form");
+  const list = form.querySelector(".le-rows");
+  const row = b.closest(".le-row");
+  if (b.dataset.le === "add") {
+    list.append(form.querySelector("template").content.firstElementChild.cloneNode(true));
+    list.lastElementChild.querySelector("input, textarea")?.focus();
+  } else if (b.dataset.le === "del") row.remove();
+  else if (b.dataset.le === "up" && row.previousElementSibling) row.previousElementSibling.before(row);
+  else if (b.dataset.le === "down" && row.nextElementSibling) row.nextElementSibling.after(row);
+});
+
 const LOCATION_KEYS = ["business_address", "business_city", "google_maps_url", "map_query"];
 ACTIONS.saveLocation = async (f) => {
   const url = val(f, "google_maps_url");

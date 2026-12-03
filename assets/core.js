@@ -302,6 +302,9 @@ export async function renderShell(active = "") {
           <li><a href="services.html?c=photography">Photography</a></li><li><a href="services.html?c=videography">Videography</a></li>
           <li><a href="packages.html">Packages and pricing</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="faq.html">Questions</a></li>
         </ul></nav>
+        <nav aria-label="Areas we serve"><p class="col-title">Areas we serve</p><ul>
+          <li><a href="wedding-photographer-ghaziabad.html">Ghaziabad</a></li><li><a href="wedding-photographer-noida.html">Noida</a></li><li><a href="wedding-photographer-delhi.html">Delhi</a></li><li><a href="wedding-photographer-gurugram.html">Gurugram</a></li><li><a href="wedding-photographer-meerut.html">Meerut</a></li><li><a href="pre-wedding-shoot-ghaziabad.html">Pre-Wedding Shoot in Ghaziabad</a></li><li><a href="wedding-videographer-ghaziabad.html">Wedding Videographer in Ghaziabad</a></li>
+        </ul></nav>
         <nav aria-label="Policies"><p class="col-title">Information</p><ul>
           <li><a href="availability.html">Check availability</a></li><li><a href="contact.html">Contact</a></li>
           <li><a href="policy.html?p=privacy">Privacy</a></li><li><a href="policy.html?p=terms">Terms and conditions</a></li>

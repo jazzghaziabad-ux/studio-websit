@@ -1,10 +1,80 @@
 import {
-  html, mount, renderShell, sb, requireRole, inr, fmtDate, fmtTime, humanize, todayIST, badge, params,
+  html, raw, mount, renderShell, sb, requireRole, inr, fmtDate, fmtTime, humanize, todayIST, badge, params,
   setMeta, pageError, getSettings, sText, dbMessage, $,
 } from "../core.js";
 import { quotationDoc, timeline } from "../components.js";
+import { icon } from "../icons.js";
+import qrcode from "../vendor/qrcode.js";
 
 const METHOD = { cash: "Cash", upi: "UPI", bank_transfer: "Bank transfer", cheque: "Cheque", other: "Other" };
+
+/** UPI "pay" link that every UPI app understands (GPay, PhonePe, Paytm, BHIM…). */
+function upiLink(id, name, amount, note) {
+  const p = new URLSearchParams({ pa: id, pn: name, am: Number(amount).toFixed(2), cu: "INR", tn: note });
+  return `upi://pay?${p.toString().replace(/\+/g, "%20").replace(/%40/g, "@")}`;
+}
+function qrSvg(text) {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: "UPI payment QR code" });
+}
+function waNumber(v) {
+  let d = String(v ?? "").replace(/\D/g, "");
+  if (d.length === 10) d = `91${d}`;
+  return d.length >= 11 ? d : "";
+}
+
+/** Pay box: advance (if nothing paid yet) or the balance, as a UPI QR code and a one-tap UPI app button. */
+function payBox(b, s) {
+  const upiId = sText(s, "upi_id").trim();
+  const payee = sText(s, "upi_payee_name") || sText(s, "business_name", "Studio");
+  const balance = Number(b.balance_amount);
+  const paid = Number(b.paid_amount);
+  const pct = Math.min(100, Math.max(1, Number(sText(s, "advance_percent")) || 30));
+  const advance = Math.min(balance, Math.ceil((Number(b.total_amount) * pct) / 100 / 100) * 100); // rounded up to ₹100
+  const options = paid === 0 && advance < balance
+    ? [["advance", `Advance (${pct}%)`, advance], ["full", "Full amount", balance]]
+    : [["full", paid > 0 ? "Balance due" : "Full amount", balance]];
+  const wa = waNumber(sText(s, "business_whatsapp") || sText(s, "business_phone"));
+  if (!upiId) {
+    return html`<p style="margin-top:.75rem">Please contact us for payment details. We accept UPI, bank transfer, cheque and cash.</p>
+      ${wa ? html`<p style="margin-top:.5rem"><a class="btn btn-line btn-sm" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hi, please share payment details for booking ${b.booking_code}.`)}" target="_blank" rel="noopener">${icon("whatsapp")} Ask on WhatsApp</a></p>` : ""}`;
+  }
+  return html`<div class="paybox" id="paybox" data-upi="${upiId}" data-payee="${payee}" data-code="${b.booking_code}" data-wa="${wa}">
+    <p class="paybox-title">${icon("receipt")} Pay by UPI</p>
+    ${options.length > 1 ? html`<div class="paychoice" role="radiogroup" aria-label="Amount to pay">${options.map(([k, label, amt], i) => html`
+      <label><input type="radio" name="payamt" value="${amt}" ${i === 0 ? raw("checked") : ""}><span><b>${label}</b><span class="num">${inr(amt)}</span></span></label>`)}</div>`
+      : html`<p class="paysingle">${options[0][1]}: <b class="num">${inr(options[0][2])}</b></p>`}
+    <div class="payrow">
+      <div class="qr" id="payqr" aria-label="UPI QR code">${raw(qrSvg(upiLink(upiId, payee, options[0][2], `Jazz ${b.booking_code}`)))}</div>
+      <div class="paysteps">
+        <p class="small muted">Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM) — the amount is filled in for you.</p>
+        <a class="btn btn-gold" id="payapp" href="${upiLink(upiId, payee, options[0][2], `Jazz ${b.booking_code}`)}">Pay with UPI app</a>
+        <p class="small">UPI ID: <b id="upiid">${upiId}</b> <button type="button" class="linkish small" id="copyupi">Copy</button></p>
+        <p class="small muted">After paying, send us the UTR / transaction number. Your payment shows here as “being verified” until we confirm it.</p>
+        ${wa ? html`<a class="btn btn-line btn-sm" id="paysent" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I have paid ${inr(options[0][2])} by UPI for booking ${b.booking_code}. UTR: `)}">${icon("whatsapp")} I've paid — send UTR on WhatsApp</a>` : ""}
+      </div>
+    </div>
+  </div>`;
+}
+
+function wirePayBox() {
+  const box = $("#paybox");
+  if (!box) return;
+  const { upi, payee, code, wa } = box.dataset;
+  const set = (amt) => {
+    const link = upiLink(upi, payee, amt, `Jazz ${code}`);
+    $("#payqr").innerHTML = qrSvg(link);
+    $("#payapp").href = link;
+    const sent = $("#paysent");
+    if (sent && wa) sent.href = `https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I have paid ${inr(amt)} by UPI for booking ${code}. UTR: `)}`;
+  };
+  box.addEventListener("change", (e) => { if (e.target.name === "payamt") set(Number(e.target.value)); });
+  $("#copyupi")?.addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(upi); e.target.textContent = "Copied"; } catch { e.target.textContent = "Copy failed — select it"; }
+  });
+}
 
 async function load() {
   const code = params().get("code") ?? "";
@@ -68,7 +138,7 @@ async function load() {
         ${confirmed ? html`<section class="no-print"><h2 style="font-family:var(--sans);font-size:1.1rem;font-weight:600">Payments</h2>
           <dl class="money" style="margin-top:.75rem"><div><dt>Total</dt><dd class="num">${inr(b.total_amount)}</dd></div><div><dt>Paid</dt><dd class="num">${inr(b.paid_amount)}</dd></div><div><dt>Balance</dt><dd class="num">${inr(b.balance_amount)}</dd></div></dl>
           <p style="margin-top:.5rem">${badge(b.payment_status)}</p>
-          ${Number(b.balance_amount) > 0 ? html`<p style="margin-top:.75rem">Please contact us for payment instructions. We accept UPI, bank transfer, cheque and cash.</p>` : ""}
+          ${Number(b.balance_amount) > 0 ? payBox(b, s) : ""}
           ${(payments.data ?? []).length ? html`<ul class="rows small" style="margin-top:1rem">${payments.data.map((p) => html`<li style="display:flex;justify-content:space-between;gap:1rem">
             <span>${fmtDate(p.payment_date)} · ${METHOD[p.payment_method]}</span><span class="num">${inr(p.amount, true)} <span class="muted">${p.status === "confirmed" ? "confirmed" : "being verified"}</span></span></li>`)}</ul>` : ""}
         </section>` : ""}
@@ -84,6 +154,7 @@ async function load() {
     </div></div>`);
 
   $("#print")?.addEventListener("click", () => window.print());
+  wirePayBox();
   $("#accept")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = e.target.querySelector(".alert");

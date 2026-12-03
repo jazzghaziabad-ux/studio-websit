@@ -620,3 +620,53 @@ blockquote { font-style: italic; font-weight: 500; font-size: 1.45rem; }
 .foot-contact svg.i { width: 1.05rem; height: 1.05rem; margin-top: .2rem; color: var(--amber); flex: none; }
 .foot-contact a:hover span { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
 .footer .social a svg.i { width: 1.1rem; height: 1.1rem; }
+
+/* UPI pay box (customer booking page) */
+.paybox { margin-top: 1rem; background: var(--paper); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.paybox-title { display: flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--plum); } .paybox-title svg.i { color: var(--rose); }
+.paychoice { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
+.paychoice label { position: relative; cursor: pointer; }
+.paychoice input { position: absolute; opacity: 0; }
+.paychoice label > span { display: grid; gap: .1rem; padding: .7rem .9rem; border: 2px solid var(--line); border-radius: var(--radius-sm); transition: border-color .2s, background .2s; }
+.paychoice label > span b { font-size: .85rem; font-weight: 600; } .paychoice .num { font-size: 1.2rem; font-weight: 600; color: var(--plum); }
+.paychoice input:checked + span { border-color: var(--rose); background: #fff1f6; }
+.paychoice input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
+.paysingle { margin-top: .75rem; }
+.payrow { display: grid; gap: 1.25rem; margin-top: 1rem; align-items: start; }
+@media (min-width: 34rem) { .payrow { grid-template-columns: 12rem 1fr; } }
+.qr { background: #fff; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: .5rem; width: 12rem; max-width: 100%; margin-inline: auto; }
+.qr svg { width: 100%; height: auto; display: block; }
+.paysteps { display: grid; gap: .65rem; justify-items: start; }
+.paysteps .btn-gold { width: 100%; }
+
+/* City / service landing pages */
+.area-hero { min-height: min(72vh, 44rem); }
+.area-grid { display: grid; gap: 2.5rem; align-items: start; } @media (min-width: 56rem) { .area-grid { grid-template-columns: 1.4fr 1fr; gap: 4rem; } }
+.ticks { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .65rem; }
+.ticks li { position: relative; padding-left: 1.9rem; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .32rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--grad); -webkit-mask: none; }
+.ticks li::after { content: ""; position: absolute; left: .38rem; top: .52rem; width: .38rem; height: .62rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.area-list { padding: 1.75rem; }
+.area-price { margin-top: 1.25rem; font-weight: 600; color: var(--rose); }
+.area-price:empty { display: none; }
+.more-areas { margin-top: 3rem; }
+.more-areas ul { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.more-areas a { display: inline-block; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); text-decoration: none; font-size: .9rem; }
+.more-areas a:hover { border-color: var(--rose); color: var(--rose); }
+.more-areas .col-title { color: var(--plum); }
+@media (min-width: 64rem) { .footer .cols { grid-template-columns: 1.5fr 1fr 1fr 1fr; } }
+
+/* Admin: friendly content editors */
+.le-wrap { display: grid; gap: .75rem; }
+.le { border-radius: 12px; padding: 0; }
+.le > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; font-weight: 600; color: var(--plum); list-style: none; }
+.le > summary::-webkit-details-marker { display: none; }
+.le > summary::after { content: "+"; color: var(--rose); font-size: 1.3rem; line-height: 1; margin-left: auto; }
+.le[open] > summary::after { content: "–"; }
+.le > summary .muted { font-weight: 400; margin-left: auto; }
+.le > form { padding: 0 1.25rem 1.25rem; }
+.le-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; counter-reset: le; }
+.le-row { border: 1px solid var(--line); border-radius: 10px; padding: .9rem; display: grid; gap: .6rem; background: var(--cream); counter-increment: le; position: relative; }
+.le-row::before { content: counter(le); position: absolute; top: -.6rem; left: -.6rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--grad); color: #fff; font-size: .75rem; font-weight: 600; display: grid; place-items: center; }
+.le-fields { display: grid; gap: .6rem; } @media (min-width: 40rem) { .le-fields { grid-template-columns: 1fr 1fr; } .le-fields .span2 { grid-column: 1 / -1; } }
+.le-tools { display: flex; gap: .4rem; justify-content: flex-end; }
