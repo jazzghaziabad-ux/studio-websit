@@ -5,6 +5,7 @@
 // trusted for authorization — it only decides what to show.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm";
 import { CONFIG } from "./config.js";
+import { icon } from "./icons.js";
 
 export { CONFIG };
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, {
@@ -200,23 +201,46 @@ const NAV = [
   ["contact.html", "Contact", "contact"],
 ];
 
+let siteName = "";
+const LOGO = "assets/logo.png";
+
+/** Wa.me needs digits only, with country code. */
+function waNumber(v) {
+  let d = String(v ?? "").replace(/\D/g, "");
+  if (d.length === 10) d = `91${d}`;
+  return d.length >= 11 ? d : "";
+}
+
+/** Fade sections in as they scroll into view (content stays visible without JS support). */
+function revealOnScroll() {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  const watch = () => $$(".reveal:not(.in)").forEach((el) => io.observe(el));
+  watch();
+  new MutationObserver(watch).observe($("#main") ?? document.body, { childList: true, subtree: true });
+}
+
 export async function renderShell(active = "") {
   const [s, profile] = await Promise.all([getSettings().catch(() => ({})), getProfile().catch(() => null)]);
   const name = sText(s, "business_name", "Studio");
+  siteName = name;
+  const logo = safeUrl(sText(s, "logo_url")) || LOGO;
   const account = profile ? [homeFor(profile.role), "My account"] : ["login.html", "Sign in"];
   const navItems = NAV.map(([href, label, key]) => html`<li><a href="${href}" ${raw(key === active ? 'aria-current="page"' : "")}>${label}</a></li>`);
+  const brand = (cls = "") => html`<a class="brand ${cls}" href="index.html"><img src="${logo}" alt="" width="42" height="42"><span class="brand-name">${name}</span></a>`;
 
   mount("#site-header", html`
     <div class="site-header dark">
       <div class="wrap bar">
-        <a class="brand" href="index.html">${name}</a>
+        ${brand()}
         <nav aria-label="Main"><ul class="nav">${navItems}</ul></nav>
         <div class="head-actions">
           <a href="${account[0]}">${account[1]}</a>
           <a class="btn btn-gold btn-sm" href="book.html">Book now</a>
         </div>
         <details class="menu">
-          <summary>Menu</summary>
+          <summary aria-label="Open menu">${icon("menu")} Menu</summary>
           <div class="menu-panel">
             ${NAV.map(([href, label]) => html`<a href="${href}">${label}</a>`)}
             <a href="${account[0]}">${account[1]}</a>
@@ -225,37 +249,50 @@ export async function renderShell(active = "") {
         </details>
       </div>
     </div>`);
+  // A logo file that is missing should not leave a broken image.
+  $$(".brand img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }));
+  // Close the mobile menu after choosing a link.
+  $$(".menu-panel a").forEach((a) => a.addEventListener("click", () => a.closest("details")?.removeAttribute("open")));
 
   const phone = sText(s, "business_phone");
   const email = sText(s, "business_email");
+  const wa = waNumber(sText(s, "business_whatsapp") || phone);
   const ig = safeUrl(sText(s, "social_instagram"));
   const yt = safeUrl(sText(s, "social_youtube"));
+  const fb = safeUrl(sText(s, "social_facebook"));
   mount("#site-footer", html`
     <div class="footer">
       <div class="wrap cols">
         <div>
-          <p class="display" style="font-size:1.9rem;color:var(--bone)">${name}</p>
+          ${brand()}
+          <p style="margin-top:1.25rem;max-width:26em">Wedding photography and cinematic films across Delhi NCR and beyond.</p>
           <p style="margin-top:1rem">${sText(s, "business_address")}</p>
-          <p style="margin-top:1rem"><a href="tel:${phone.replace(/\s/g, "")}">${phone}</a><br><a href="mailto:${email}">${email}</a></p>
+          <p style="margin-top:1rem">${phone ? html`<a href="tel:${phone.replace(/\s/g, "")}">${phone}</a><br>` : ""}${email ? html`<a href="mailto:${email}">${email}</a>` : ""}</p>
+          ${ig || yt || fb || wa ? html`<div class="social">
+            ${ig ? html`<a href="${ig}" target="_blank" rel="noopener" aria-label="Instagram">${icon("instagram")}</a>` : ""}
+            ${yt ? html`<a href="${yt}" target="_blank" rel="noopener" aria-label="YouTube">${icon("youtube")}</a>` : ""}
+            ${fb ? html`<a href="${fb}" target="_blank" rel="noopener" aria-label="Facebook">${icon("facebook")}</a>` : ""}
+            ${wa ? html`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon("whatsapp")}</a>` : ""}</div>` : ""}
         </div>
-        <nav aria-label="Services"><p style="color:var(--bone)">Services</p><ul>
+        <nav aria-label="Services"><p class="col-title">Services</p><ul>
           <li><a href="services.html?c=photography">Photography</a></li><li><a href="services.html?c=videography">Videography</a></li>
-          <li><a href="packages.html">Packages and pricing</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="faq.html">Questions</a></li>
+          <li><a href="packages.html">Packages and pricing</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="faq.html">Questions</a></li>
         </ul></nav>
-        <nav aria-label="Policies"><p style="color:var(--bone)">Policies</p><ul>
+        <nav aria-label="Policies"><p class="col-title">Information</p><ul>
+          <li><a href="availability.html">Check availability</a></li><li><a href="contact.html">Contact</a></li>
           <li><a href="policy.html?p=privacy">Privacy</a></li><li><a href="policy.html?p=terms">Terms and conditions</a></li>
           <li><a href="policy.html?p=cancellation">Cancellation</a></li><li><a href="policy.html?p=delivery">Photo and video delivery</a></li>
-        </ul>
-        ${ig || yt ? html`<p style="margin-top:1.5rem;display:flex;gap:1rem">${ig ? html`<a href="${ig}" target="_blank" rel="noopener">Instagram</a>` : ""}${yt ? html`<a href="${yt}" target="_blank" rel="noopener">YouTube</a>` : ""}</p>` : ""}
-        </nav>
+        </ul></nav>
       </div>
-      <div class="legal"><p class="wrap">© ${new Date().getFullYear()} ${name}</p></div>
-    </div>`);
+      <div class="legal"><p class="wrap">© ${new Date().getFullYear()} ${name}. All rights reserved.</p></div>
+    </div>
+    ${wa ? html`<a class="wa-float" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hi ${name}, I'd like to know about your photography packages.`)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${icon("whatsapp")}</a>` : ""}`);
+  revealOnScroll();
   return { settings: s, profile };
 }
 
 export function setMeta(title, description) {
-  if (title) document.title = title;
+  if (title) document.title = siteName && !title.includes(siteName) ? `${title} | ${siteName}` : title;
   if (description) {
     let m = $('meta[name="description"]');
     if (!m) { m = document.createElement("meta"); m.name = "description"; document.head.append(m); }

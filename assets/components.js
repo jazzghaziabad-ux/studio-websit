@@ -1,4 +1,5 @@
 import { html, inr, fmtDate, fmtDateTime, humanize, startingPrice, safeUrl } from "./core.js";
+import { icon, serviceIcon } from "./icons.js";
 
 export const intro = (title, text) => html`<div class="wrap intro"><h1>${title}</h1>${text ? html`<p>${text}</p>` : ""}</div>`;
 
@@ -11,6 +12,37 @@ export function serviceIndex(services, packages) {
       <span><span class="name">${s.name}</span>${s.short_description ? html`<span class="muted" style="display:block;margin-top:.25rem">${s.short_description}</span>` : ""}</span>
       <span class="muted num">${from != null ? `from ${inr(from)}` : "Price on request"}</span></a></li>`;
   })}</ul>`;
+}
+
+/** Homepage service cards with icon, one line and starting price. */
+export function serviceCards(services, packages) {
+  return html`<div class="cards">${services.map((s) => {
+    const from = startingPrice(s, packages);
+    return html`<a class="tile" href="service.html?slug=${encodeURIComponent(s.slug)}">
+      <span class="ico">${serviceIcon(s)}</span><h3>${s.name}</h3>
+      ${s.short_description ? html`<p class="muted">${s.short_description}</p>` : ""}
+      <span class="price"><span>${from != null ? html`From <b>${inr(from)}</b>` : "Price on request"}</span><span class="arrow">${icon("arrow")}</span></span></a>`;
+  })}</div>`;
+}
+
+/** Featured packages as price cards; the middle one of three is highlighted. */
+export function planCards(packages, services) {
+  const svc = Object.fromEntries(services.map((s) => [s.id, s]));
+  const featuredIndex = packages.length === 3 ? 1 : -1;
+  return html`<div class="pricing">${packages.map((p, i) => {
+    const prices = (p.package_durations ?? []).filter((d) => !d.is_custom_quote).map((d) => Number(p.base_price) + Number(d.extra_price));
+    const from = prices.length ? Math.min(...prices) : (p.base_price != null ? Number(p.base_price) : null);
+    const lead = i === featuredIndex;
+    return html`<article class="plan ${lead ? "featured" : ""}">
+      ${lead ? html`<span class="tag">Recommended</span>` : ""}
+      <span class="svc-name">${svc[p.service_id]?.name ?? ""}</span>
+      <h3>${p.name}</h3>
+      ${p.description ? html`<p class="muted" style="margin-top:.5rem">${p.description}</p>` : ""}
+      <p class="amount">${from != null ? html`<small>from</small>${inr(from)}` : html`<small>Price on request</small>`}</p>
+      ${(p.inclusions ?? []).length ? html`<ul>${p.inclusions.slice(0, 6).map((x) => html`<li>${icon("check")}<span>${x}</span></li>`)}</ul>` : html`<div style="height:1.5rem"></div>`}
+      <a class="btn ${lead ? "btn-gold" : ""}" href="book.html${svc[p.service_id] ? `?service=${encodeURIComponent(svc[p.service_id].slug)}` : ""}">Choose ${p.name}</a>
+    </article>`;
+  })}</div>`;
 }
 
 /** Rate sheet: packages as rows, durations as priced lines. */
