@@ -202,6 +202,14 @@ const NAV = [
 ];
 
 let siteName = "";
+
+/** Headings may mark words with *stars* to show them in the script font: "Your Story, *Beautifully* Told." */
+export function accent(text) {
+  const parts = String(text ?? "").split(/\*([^*]+)\*/);
+  return html`${parts.map((p, i) => (i % 2 ? html`<span class="script">${p}</span>` : p))}`;
+}
+/** The same text without the stars, for page titles and descriptions. */
+export const plain = (text) => String(text ?? "").replace(/\*([^*]+)\*/g, "$1");
 const LOGO = "assets/logo.png";
 
 /** Wa.me needs digits only, with country code. */
@@ -299,6 +307,7 @@ export async function renderShell(active = "") {
 export function setMeta(title, description) {
   if (title) document.title = siteName && !title.includes(siteName) ? `${title} | ${siteName}` : title;
   if (description) {
+    description = plain(description);
     let m = $('meta[name="description"]');
     if (!m) { m = document.createElement("meta"); m.name = "description"; document.head.append(m); }
     m.content = description;

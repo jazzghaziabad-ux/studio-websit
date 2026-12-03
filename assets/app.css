@@ -1,3 +1,11 @@
+/* Self-hosted fonts (SIL Open Font License): Cormorant Garamond (headings), Montserrat (text), Great Vibes (script accents). All include ₹. */
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-latin-wght-italic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Great Vibes"; src: url("fonts/great-vibes-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Great Vibes"; src: url("fonts/great-vibes-latin-ext-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 /* Palette fixed by the brief: black, white, charcoal, gold, warm beige. */
 :root {
   --ink: #000; --charcoal: #1f1e1c; --bone: #ede6d9; --bone-deep: #e2d8c6; --paper: #fff;
@@ -554,3 +562,41 @@ a.story:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
   #site-footer { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); background: #1a0414; }
 }
 @media print { .mbar { display: none; } }
+
+/* Typography: Cormorant Garamond headings, Montserrat text, Great Vibes script accents */
+:root { --display: "Cormorant Garamond", "Garamond", Georgia, serif; --sans: "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif; --script: "Great Vibes", "Brush Script MT", cursive; }
+body { font-size: .98rem; line-height: 1.75; font-weight: 400; }
+h1, h2, h3, .display, legend { font-weight: 600; letter-spacing: -0.005em; line-height: 1.08; }
+h1 { font-size: clamp(2.7rem, 6vw, 4.5rem); }
+h2 { font-size: clamp(2.15rem, 4vw, 3.15rem); }
+h3 { font-size: 1.9rem; }
+.hero .hero-title { font-weight: 600; line-height: 1.02; font-size: clamp(3rem, 7.6vw, 6.6rem); }
+.hero.has-mosaic .hero-title { font-size: clamp(3rem, 5.6vw, 5.4rem); }
+/* Script accent: write *word* in a heading setting to make that word handwritten */
+.script { font-family: var(--script); font-weight: 400; font-style: normal; font-size: 1.22em; line-height: .8; letter-spacing: 0; padding-inline: .06em; display: inline-block;
+  background: linear-gradient(120deg, #fbbf24 0%, #f97316 55%, #f472b6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 .script, .about .script { background: var(--grad); -webkit-background-clip: text; background-clip: text; }
+/* Section labels become graceful script kickers ("our packages") */
+.eyebrow { font-family: var(--script); font-size: clamp(1.7rem, 2.6vw, 2.1rem); font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1; margin-bottom: .35rem; color: var(--rose); }
+.eyebrow::before, .center .eyebrow::after { display: none; }
+.dark .eyebrow, .contact-card .eyebrow, .cta .eyebrow { color: var(--amber); }
+/* The hero label stays as small capitals for clarity */
+.hero .eyebrow { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; line-height: 1.5; margin-bottom: 1.1rem; }
+.hero .eyebrow::before { display: block; }
+/* Prices and numbers: lining figures that line up */
+.num, .amount, .price, .stat b, .rating-big .display, .estimate .total b, .totals, .money, .rates td { font-variant-numeric: lining-nums tabular-nums; }
+.plan .amount { font-weight: 600; font-size: 2.9rem; }
+.plan h3 { font-size: 2.2rem; }
+.btn { font-weight: 500; letter-spacing: .02em; }
+.plan .svc-name, .story .meta, .footer .col-title, .plan .tag, .contact-card small { font-weight: 600; }
+.tile h3, .story h3 { font-weight: 600; } .tile h3 { font-size: 1.7rem; }
+.why .tile h3, .steps2 h3 { font-family: var(--sans); font-size: 1.02rem; font-weight: 600; }
+blockquote { font-style: italic; font-weight: 500; font-size: 1.45rem; }
+.nav, .head-actions { font-weight: 500; font-size: .88rem; }
+.brand { font-size: 1.55rem; font-weight: 600; }
+.cat-title { font-weight: 600; }
+.stat b { font-weight: 700; }
+.lead, .about-text, .sec-head p { font-weight: 400; }
+.sec-head p.eyebrow, p.eyebrow { font-size: clamp(1.7rem, 2.6vw, 2.1rem); margin-top: 0; max-width: none; color: var(--rose); }
+.dark .sec-head p.eyebrow, .dark p.eyebrow, .contact-card p.eyebrow, .cta p.eyebrow { color: var(--amber); }
+.hero p.eyebrow { font-size: .78rem; color: var(--amber); }

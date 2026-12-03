@@ -1,4 +1,4 @@
-import { html, raw, mount, renderShell, getServices, getPackages, getPublicReviews, getReviewStats, sText, sArr, safeUrl, setMeta, addJsonLd, pageError, CONFIG } from "../core.js";
+import { html, raw, accent, plain, mount, renderShell, getServices, getPackages, getPublicReviews, getReviewStats, sText, sArr, safeUrl, setMeta, addJsonLd, pageError, CONFIG } from "../core.js";
 import { serviceCards, planCards, reviewList, faqList, videoEmbed, gallery, stars } from "../components.js";
 import { icon } from "../icons.js";
 
@@ -52,8 +52,8 @@ try {
       ${mosaic.length ? html`<div class="mosaic" aria-hidden="true">${mosaic.map((p, i) => html`<img src="${safeUrl(p.url)}" alt="" ${i === 0 ? raw('fetchpriority="high"') : raw('loading="lazy"')}>`)}</div>` : ""}
       <div class="wrap hero-inner">
         <p class="eyebrow">Wedding photography & films${city ? ` · ${city}` : ""}</p>
-        <h1 class="hero-title">${sText(s, "hero_heading")}</h1>
-        <p class="lead">${sText(s, "hero_subheading")}</p>
+        <h1 class="hero-title">${accent(sText(s, "hero_heading"))}</h1>
+        <p class="lead">${plain(sText(s, "hero_subheading"))}</p>
         <div class="btn-row">
           <a class="btn btn-gold" href="book.html">Book your date ${icon("arrow")}</a>
           <a class="btn btn-ghost-light" href="availability.html">${icon("calendar")} Check availability</a>
@@ -73,7 +73,7 @@ try {
     <section class="wrap section about reveal">
       <div>
         <p class="eyebrow">About us</p>
-        <h2>${sText(s, "about_heading")}</h2>
+        <h2>${accent(sText(s, "about_heading"))}</h2>
         <div class="stats">
           ${rated ? html`<div class="stat"><b>${Number(stats.average_rating).toFixed(1)}★</b><span>client rating</span></div>` : html`<div class="stat"><b>NCR</b><span>& destination</span></div>`}
           <div class="stat"><b>${services.length || "—"}</b><span>services</span></div>
@@ -95,7 +95,7 @@ try {
     </div></section>
 
     ${stories.length ? html`<section class="section"><div class="wrap">
-      <div class="sec-head reveal"><div><p class="eyebrow">Wedding stories</p><h2>Real couples, real celebrations</h2>
+      <div class="sec-head reveal"><div><p class="eyebrow">Wedding stories</p><h2>Real couples, real ${raw('<span class="script">celebrations</span>')}</h2>
         <p>A few of the weddings we have had the joy of telling — every one different, every one theirs.</p></div>
         <a class="btn btn-line" href="portfolio.html">See more work ${icon("arrow")}</a></div>
       <div class="stories">${stories.map((st, i) => {
@@ -112,7 +112,7 @@ try {
       return html`<li>${u ? html`<a href="${u}" target="_blank" rel="noopener">${n}</a>` : n}</li>`; })}</ul></section>` : ""}
 
     ${featured.length ? html`<section class="section"><div class="wrap">
-      <div class="sec-head center reveal" style="justify-content:center"><div><p class="eyebrow">Packages</p><h2>Simple, honest pricing</h2>
+      <div class="sec-head center reveal" style="justify-content:center"><div><p class="eyebrow">Packages</p><h2>Simple, honest ${raw('<span class="script">pricing</span>')}</h2>
         <p style="margin-inline:auto">Starting prices for our most-booked packages. Your final price is confirmed in a written quotation — no surprises on the day.</p></div></div>
       <div class="reveal">${planCards(featured.slice(0, 3), services)}</div>
       <p class="center" style="margin-top:2.5rem"><a class="link" href="packages.html">See every package and add-on</a></p></div></section>` : ""}
@@ -145,7 +145,7 @@ try {
     </div></section>
 
     <section class="wrap section faq-wrap">
-      <div class="reveal"><p class="eyebrow">FAQ</p><h2>Questions, answered</h2><div style="margin-top:2rem">${faqList(faq)}</div>
+      <div class="reveal"><p class="eyebrow">Good to know</p><h2>Questions, answered</h2><div style="margin-top:2rem">${faqList(faq)}</div>
         <a class="link" style="display:inline-block;margin-top:1.5rem" href="faq.html">All questions</a></div>
       <aside class="contact-card reveal"><p class="eyebrow" style="margin:0">Talk to us</p><h3>Planning a wedding or event?</h3>
         <p style="color:rgba(237,230,217,.75)">Share your date and we will reply with availability and a quotation.</p>
@@ -167,7 +167,7 @@ try {
     </section>
 
     <section class="wrap" style="padding-bottom:clamp(4rem,8vw,6rem)"><div class="cta reveal">
-      <div><p class="eyebrow">Your date is waiting</p><h2>Tell us the date. We will hold the light.</h2></div>
+      <div><p class="eyebrow">Your date is waiting</p><h2>Tell us the date. We will hold the ${raw('<span class="script">light</span>')}.</h2></div>
       <div class="btn-row"><a class="btn btn-gold" href="book.html">Book now ${icon("arrow")}</a><a class="btn btn-ghost-light" href="availability.html">Check availability</a></div>
     </div></section>`);
   const quick = document.getElementById("quick");
