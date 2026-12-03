@@ -614,3 +614,9 @@ blockquote { font-style: italic; font-weight: 500; font-size: 1.45rem; }
 .contact-list small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
 .contact-list b { font-weight: 500; color: var(--plum); overflow-wrap: anywhere; }
 .map-bar .btn-row { gap: .5rem; } @media (max-width: 40rem) { .map-bar .btn-row, .map-bar .btn-row .btn { width: 100%; } }
+/* Footer contact with small icons */
+.foot-contact { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; }
+.foot-contact a { display: flex; align-items: flex-start; gap: .65rem; text-decoration: none; line-height: 1.5; }
+.foot-contact svg.i { width: 1.05rem; height: 1.05rem; margin-top: .2rem; color: var(--amber); flex: none; }
+.foot-contact a:hover span { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
+.footer .social a svg.i { width: 1.1rem; height: 1.1rem; }

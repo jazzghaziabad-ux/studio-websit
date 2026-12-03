@@ -212,6 +212,13 @@ export function accent(text) {
 export const plain = (text) => String(text ?? "").replace(/\*([^*]+)\*/g, "$1");
 const LOGO = "assets/logo.png";
 
+/** "+919990183100" → "+91 99901 83100" for display. */
+function prettyPhone(v) {
+  const d = String(v ?? "").replace(/\D/g, "");
+  const n = d.length === 12 && d.startsWith("91") ? d.slice(2) : d.length === 10 ? d : "";
+  return n ? `+91 ${n.slice(0, 5)} ${n.slice(5)}` : String(v ?? "");
+}
+
 /** Wa.me needs digits only, with country code. */
 function waNumber(v) {
   let d = String(v ?? "").replace(/\D/g, "");
@@ -268,19 +275,28 @@ export async function renderShell(active = "") {
   const ig = safeUrl(sText(s, "social_instagram"));
   const yt = safeUrl(sText(s, "social_youtube"));
   const fb = safeUrl(sText(s, "social_facebook"));
+  const address = sText(s, "business_address");
+  const mapQuery = sText(s, "map_query") || [name, address].filter(Boolean).join(", ");
+  const mapsLink = safeUrl(sText(s, "google_maps_url")) || (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}` : "");
   mount("#site-footer", html`
     <div class="footer">
       <div class="wrap cols">
         <div>
           ${brand()}
           <p style="margin-top:1.25rem;max-width:26em">Wedding photography and cinematic films across Delhi NCR and beyond.</p>
-          <p style="margin-top:1rem">${sText(s, "business_address")}</p>
-          <p style="margin-top:1rem">${phone ? html`<a href="tel:${phone.replace(/\s/g, "")}">${phone}</a><br>` : ""}${email ? html`<a href="mailto:${email}">${email}</a>` : ""}</p>
-          ${ig || yt || fb || wa ? html`<div class="social">
-            ${ig ? html`<a href="${ig}" target="_blank" rel="noopener" aria-label="Instagram">${icon("instagram")}</a>` : ""}
-            ${yt ? html`<a href="${yt}" target="_blank" rel="noopener" aria-label="YouTube">${icon("youtube")}</a>` : ""}
-            ${fb ? html`<a href="${fb}" target="_blank" rel="noopener" aria-label="Facebook">${icon("facebook")}</a>` : ""}
-            ${wa ? html`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon("whatsapp")}</a>` : ""}</div>` : ""}
+          <ul class="foot-contact">
+            ${address ? html`<li><a href="${mapsLink}" target="_blank" rel="noopener">${icon("pin")}<span>${address}</span></a></li>` : ""}
+            ${phone ? html`<li><a href="tel:${phone.replace(/\s/g, "")}">${icon("phone")}<span>${prettyPhone(phone)}</span></a></li>` : ""}
+            ${email ? html`<li><a href="mailto:${email}">${icon("mail")}<span>${email}</span></a></li>` : ""}
+          </ul>
+          <div class="social">
+            ${mapsLink ? html`<a href="${mapsLink}" target="_blank" rel="noopener" aria-label="Our location on Google Maps" title="Our location">${icon("pin")}</a>` : ""}
+            ${wa ? html`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${icon("whatsapp")}</a>` : ""}
+            ${phone ? html`<a href="tel:${phone.replace(/\s/g, "")}" aria-label="Call us" title="Call us">${icon("phone")}</a>` : ""}
+            ${ig ? html`<a href="${ig}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${icon("instagram")}</a>` : ""}
+            ${yt ? html`<a href="${yt}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">${icon("youtube")}</a>` : ""}
+            ${fb ? html`<a href="${fb}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">${icon("facebook")}</a>` : ""}
+          </div>
         </div>
         <nav aria-label="Services"><p class="col-title">Services</p><ul>
           <li><a href="services.html?c=photography">Photography</a></li><li><a href="services.html?c=videography">Videography</a></li>
