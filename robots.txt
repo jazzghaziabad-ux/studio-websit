@@ -4,3 +4,8 @@ Disallow: /portal
 Disallow: /admin
 Disallow: /staff
 Disallow: /auth/
+Disallow: /login.html
+Disallow: /notifications.html
+Disallow: /booked.html
+
+Sitemap: https://jazzphotography.in/sitemap.xml

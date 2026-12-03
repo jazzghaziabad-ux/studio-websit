@@ -305,6 +305,8 @@ export async function renderShell(active = "") {
 }
 
 export function setMeta(title, description) {
+  // Pages with hand-written search titles and descriptions keep them (that is what Google shows).
+  if ($('meta[name="seo-static"]')) return;
   if (title) document.title = siteName && !title.includes(siteName) ? `${title} | ${siteName}` : title;
   if (description) {
     description = plain(description);

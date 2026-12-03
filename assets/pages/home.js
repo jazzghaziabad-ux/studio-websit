@@ -19,7 +19,7 @@ try {
   setMeta(`${name} — Wedding Photographer & Videographer${city ? ` in ${city}` : ""}`, sText(s, "hero_subheading"));
   const site = location.origin + location.pathname.replace(/[^/]*$/, "");
   addJsonLd({ "@context": "https://schema.org", "@type": "Organization", name, url: site, logo: `${site}assets/icon-512.png` });
-  addJsonLd({ "@context": "https://schema.org", "@type": "LocalBusiness", name, image: `${site}assets/og-image.jpg`, url: site, telephone: sText(s, "business_phone") || undefined,
+  addJsonLd({ "@context": "https://schema.org", "@type": "LocalBusiness", "@id": `${site}#business`, name, image: `${site}assets/og-image.jpg`, url: site, telephone: sText(s, "business_phone") || undefined,
     email: sText(s, "business_email") || undefined, address: sText(s, "business_address") ? { "@type": "PostalAddress", streetAddress: sText(s, "business_address"), addressCountry: "IN" } : undefined });
 
   const hero = safeUrl(sText(s, "hero_image_url"));
