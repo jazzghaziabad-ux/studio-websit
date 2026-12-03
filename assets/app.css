@@ -179,3 +179,6 @@ blockquote { margin: .75rem 0 0; font-family: var(--display); font-size: 1.3rem;
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .linkish:hover { opacity: .7; }
+
+/* Booking form spam trap: hidden from people, visible to bots */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

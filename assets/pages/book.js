@@ -14,7 +14,7 @@ const AVAIL = {
   unavailable: ["Choose a date from today onwards.", "danger"],
 };
 const idempotencyKey = crypto.randomUUID();
-let turnstileToken = "";
+const pageOpenedAt = Date.now();
 
 try {
   const [, services, packages, addons, eventTypes] = await Promise.all([
@@ -69,7 +69,7 @@ try {
       <aside class="estimate">
         <div class="box"><h2 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">Estimated booking price</h2><div id="est"></div>
           <p class="small" style="margin-top:1.25rem;color:rgba(237,230,217,.7)">This amount is an estimate. Final pricing is confirmed through the official quotation.</p></div>
-        <div id="turnstile" style="margin-top:1.25rem"></div>
+        <div class="hp" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <p id="error" class="alert" role="alert" hidden style="margin-top:1.25rem"></p>
         <button class="btn btn-solid" id="submit" type="submit" style="width:100%;margin-top:1.25rem">Send booking request</button>
         <p class="muted small" style="margin-top:.75rem">No payment is taken online. We reply with an itemised quotation.</p>
@@ -184,18 +184,6 @@ try {
   }
   ["event_date", "start_time", "end_time", "distance_km"].forEach((n) => F(n).addEventListener("input", refresh));
 
-  // ---- Turnstile captcha ---------------------------------------------------
-  if (CONFIG.turnstileSiteKey) {
-    window.onTurnstileLoad = () => window.turnstile.render("#turnstile", {
-      sitekey: CONFIG.turnstileSiteKey, theme: "light",
-      callback: (t) => { turnstileToken = t; }, "expired-callback": () => { turnstileToken = ""; },
-    });
-    const sc = document.createElement("script");
-    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
-    sc.async = true;
-    document.head.append(sc);
-  }
-
   // ---- Submit -----------------------------------------------------------------
   const showError = (msg) => { const el = $("#error"); el.textContent = msg; el.hidden = !msg; if (msg) el.scrollIntoView({ block: "center", behavior: "smooth" }); };
   form.addEventListener("submit", async (e) => {
@@ -207,7 +195,6 @@ try {
     const missing = [["event_type_id", "event type"], ["event_date", "event date"], ["start_time", "start time"], ["end_time", "end time"],
       ["location", "venue"], ["city", "city"], ["full_name", "full name"], ["mobile", "mobile number"], ["email", "email"]].find(([n]) => !f[n].value.trim());
     if (missing) { f[missing[0]].focus(); return showError(`Please enter your ${missing[1]}.`); }
-    if (CONFIG.turnstileSiteKey && !turnstileToken) return showError("Complete the verification check above the button.");
 
     const btn = $("#submit");
     btn.disabled = true; btn.textContent = "Sending request…";
@@ -218,7 +205,8 @@ try {
         headers: { "Content-Type": "application/json", apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${session?.access_token ?? CONFIG.supabaseAnonKey}` },
         body: JSON.stringify({
           idempotency_key: idempotencyKey,
-          turnstile_token: turnstileToken || undefined,
+          website: F("website").value || undefined, // spam trap: people never see or fill this
+          elapsed_ms: Date.now() - pageOpenedAt,
           customer: { full_name: f.full_name.value, mobile: f.mobile.value, whatsapp: f.whatsapp.value, email: f.email.value },
           event: {
             event_type_id: f.event_type_id.value, event_name: f.event_name.value || undefined, event_date: f.event_date.value,
@@ -234,7 +222,6 @@ try {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.booking_id) {
         showError(json.error ?? "Your request could not be sent. Try again.");
-        if (CONFIG.turnstileSiteKey && window.turnstile) { window.turnstile.reset(); turnstileToken = ""; }
         return;
       }
       location.href = `booked.html?id=${encodeURIComponent(json.booking_id)}`;
