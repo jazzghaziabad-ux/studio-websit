@@ -14,6 +14,8 @@ setMeta("Sign in");
 
 const MIN_PASSWORD = 8;
 const confirmUrl = new URL("auth/confirm/", location.href).href;
+// The type in the redirect lets the confirm page know what the link was for, whatever email template Supabase uses.
+const confirmFor = (type) => `${confirmUrl}?type=${type}`;
 
 /** Only follow ?next= to a page of this site (no other hosts, no protocols). */
 function safeNext() {
@@ -117,7 +119,7 @@ function friendly(error, fallback) {
 const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 async function resendConfirmation(email) {
-  const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: confirmUrl } });
+  const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: confirmFor("signup") } });
   if (error) fail(friendly(error, "We could not resend the email. Try again in a minute."));
   else done("Check your email", `We sent a new confirmation link to ${email}. Click it, then sign in with your password.`);
 }
@@ -152,7 +154,7 @@ const handlers = {
     if (password.length < MIN_PASSWORD) return fail(`Password must be at least ${MIN_PASSWORD} characters.`);
     if (password !== f.password2.value) return fail("The two passwords don't match.");
     busy(true, "Creating account…");
-    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: confirmUrl, data: { full_name: fullName } } });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: confirmFor("signup"), data: { full_name: fullName } } });
     busy(false);
     if (error) {
       if (error.code === "user_already_exists" || /already registered/i.test(error.message ?? ""))
@@ -170,7 +172,7 @@ const handlers = {
     const email = f.email.value.trim().toLowerCase();
     if (!validEmail(email)) return fail("Enter a valid email address.");
     busy(true, "Sending…");
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: confirmUrl });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: confirmFor("recovery") });
     busy(false);
     if (error) return fail(friendly(error, "We could not send the email. Try again in a minute."));
     done("Check your email", `If ${email} has an account, we sent a link to choose a new password. It expires in one hour.`);
@@ -180,7 +182,7 @@ const handlers = {
     const email = f.email.value.trim().toLowerCase();
     if (!validEmail(email)) return fail("Enter a valid email address.");
     busy(true, "Sending…");
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: confirmUrl, shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: confirmFor("magiclink"), shouldCreateUser: true } });
     busy(false);
     if (error) return fail(friendly(error, "We could not send the sign-in link. Check the email address and try again."));
     done("Check your email", `We sent a sign-in link to ${email}. It expires in one hour. You can close this tab.`);
