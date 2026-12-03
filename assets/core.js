@@ -286,6 +286,11 @@ export async function renderShell(active = "") {
       </div>
       <div class="legal"><p class="wrap">© ${new Date().getFullYear()} ${name}. All rights reserved.</p></div>
     </div>
+    <nav class="mbar" aria-label="Quick actions">
+      ${phone ? html`<a href="tel:${phone.replace(/\s/g, "")}">${icon("phone")}<span>Call</span></a>` : ""}
+      ${wa ? html`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">${icon("whatsapp")}<span>WhatsApp</span></a>` : ""}
+      <a class="go" href="book.html">${icon("calendar")}<span>Book now</span></a>
+    </nav>
     ${wa ? html`<a class="wa-float" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hi ${name}, I'd like to know about your photography packages.`)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${icon("whatsapp")}</a>` : ""}`);
   revealOnScroll();
   return { settings: s, profile };

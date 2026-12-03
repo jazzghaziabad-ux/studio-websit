@@ -368,3 +368,189 @@ svg.i { width: 1.2em; height: 1.2em; flex: none; vertical-align: -.2em; }
 @media (max-width: 47.99rem) { .footer .cols { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; } .footer .cols > :first-child { grid-column: 1 / -1; } .contact-card { padding: 1.5rem; } }
 .estimate .box { border-radius: var(--radius); box-shadow: var(--shadow-lg); }
 .estimate .btn { width: 100%; }
+
+/* =====================================================================
+   Theme: Wedding festive — plum, magenta, marigold on warm cream
+   ===================================================================== */
+:root {
+  --ink: #2a0720; --charcoal: #3b0a2a; --plum: #3b0a2a; --plum-2: #5b1043;
+  --magenta: #d6246e; --rose: #e11d74; --marigold: #f59e0b; --amber: #fbbf24; --teal: #0d9488;
+  --gold: #f59e0b; --gold-deep: #be185d; --gold-soft: #fbbf24;
+  --bone: #fff4e6; --bone-deep: #fde7d2; --cream: #fff7ed; --paper: #fff; --line: #f3d9c4; --smoke: #6b4a5c;
+  --grad: linear-gradient(135deg, #d6246e 0%, #f97316 60%, #f59e0b 100%);
+  --grad-soft: linear-gradient(135deg, #fde2ec, #ffedd5);
+  --shadow: 0 1px 2px rgba(59,10,42,.05), 0 10px 30px rgba(190,24,93,.08);
+  --shadow-lg: 0 22px 55px rgba(190,24,93,.18);
+}
+body { color: #2a1020; background: var(--cream); }
+::selection { background: var(--rose); color: #fff; }
+:focus-visible { outline-color: var(--rose); }
+
+/* Colourful headings accent */
+h2 { color: var(--plum); } .dark h2, .cta h2, .contact-card h3 { color: var(--bone); }
+.eyebrow { color: var(--rose); } .dark .eyebrow, .contact-card .eyebrow, .cta .eyebrow { color: var(--amber); }
+.link { text-decoration-color: var(--rose); }
+
+/* Buttons */
+.btn-gold { background: var(--grad); color: #fff; box-shadow: 0 8px 22px rgba(214,36,110,.35); }
+.btn-gold:hover:not(:disabled) { background: linear-gradient(135deg, #e0307b, #fb8a2e 60%, #fbbf24); box-shadow: 0 12px 30px rgba(214,36,110,.45); }
+.btn-solid { background: var(--plum); } .btn-solid:hover:not(:disabled) { background: var(--plum-2); }
+.btn-ghost-light { border-color: rgba(255,244,230,.5); } .btn-ghost-light:hover { border-color: var(--amber); color: var(--amber); }
+.btn-line { border-color: var(--plum); color: var(--plum); } .dark .btn-line, .hero .btn-line { border-color: currentColor; color: inherit; }
+.btn-line:hover:not(:disabled) { background: var(--plum); color: #fff; }
+
+/* Header & footer */
+.site-header { background: rgba(42,7,32,.94); border-bottom: 1px solid rgba(251,191,36,.15); }
+.nav a::after { background: var(--grad); height: 2px; }
+.nav a:hover, .nav a[aria-current="page"], .footer a:hover { color: var(--amber); }
+.menu-panel { background: #2a0720; }
+.menu[open] summary { border-color: var(--amber); color: var(--amber); }
+.footer { background: linear-gradient(180deg, #2a0720, #1a0414); }
+.footer .social a:hover { border-color: var(--amber); color: var(--amber); }
+.dark { background: var(--plum); }
+
+/* Hero: plum → magenta glow */
+.hero { background: #2a0720; }
+.hero-bg .grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"),
+  radial-gradient(60% 70% at 80% 25%, rgba(245,158,11,.55) 0%, transparent 60%),
+  radial-gradient(70% 80% at 30% 70%, rgba(214,36,110,.55) 0%, transparent 65%),
+  linear-gradient(160deg, #3b0a2a 0%, #5b1043 45%, #2a0720 100%); }
+.hero::after { background: linear-gradient(180deg, rgba(42,7,32,.25) 0%, rgba(42,7,32,.05) 35%, rgba(42,7,32,.85) 100%); }
+.hero .hero-title { background: linear-gradient(120deg, #fff4e6 0%, #fff4e6 45%, #fbbf24 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-mark { opacity: .22; }
+.trust { border-top-color: rgba(251,191,36,.25); } .trust b, .trust svg { color: var(--amber); }
+
+/* Cards with colourful icon chips */
+.tile { border-color: rgba(243,217,196,.9); }
+a.tile:hover { border-color: var(--rose); }
+.tile .ico { background: var(--grad-soft); color: var(--rose); }
+.cards .tile:nth-child(3n+2) .ico, .why .tile:nth-child(3n+2) .ico { background: linear-gradient(135deg, #ffedd5, #fef3c7); color: #ea580c; }
+.cards .tile:nth-child(3n+3) .ico, .why .tile:nth-child(3n+3) .ico { background: linear-gradient(135deg, #ccfbf1, #e0f2fe); color: var(--teal); }
+.tile .arrow { color: var(--rose); }
+.tile .price { border-top-color: var(--line); }
+.cat-title svg.i { color: var(--rose); }
+.stat b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Pricing */
+.plan.featured { background: linear-gradient(160deg, #3b0a2a, #5b1043); border-color: transparent; box-shadow: 0 26px 60px rgba(91,16,67,.35); }
+.plan .tag { background: var(--grad); color: #fff; }
+.plan .svc-name { color: var(--rose); } .plan.featured .svc-name { color: var(--amber); }
+.plan li svg { color: var(--rose); } .plan.featured li svg { color: var(--amber); }
+.plan:not(.featured) .btn { border-color: var(--plum); color: var(--plum); } .plan:not(.featured) .btn:hover { background: var(--plum); color: #fff; }
+.plan .amount { color: var(--plum); } .plan.featured .amount { color: #fff; }
+
+/* Why us (dark plum section) */
+.dark .tile { background: rgba(255,255,255,.06); border-color: rgba(255,244,230,.1); }
+.dark .tile .ico { background: rgba(251,191,36,.15); color: var(--amber); }
+.dark .why .tile:nth-child(3n+2) .ico { background: rgba(225,29,116,.2); color: #f9a8d4; }
+.dark .why .tile:nth-child(3n+3) .ico { background: rgba(45,212,191,.15); color: #5eead4; }
+
+/* Steps */
+.steps2 .n { background: var(--grad); color: #fff; font-family: var(--sans); font-weight: 600; }
+
+/* Reviews */
+.reviews figure::before { color: rgba(225,29,116,.18); }
+.stars { color: var(--marigold); }
+.rating-big { background: linear-gradient(135deg, #3b0a2a, #5b1043); } .rating-big .display { color: var(--amber); }
+
+/* FAQ + contact */
+.faq summary::after { color: var(--rose); }
+.contact-card { background: linear-gradient(160deg, #3b0a2a, #5b1043); }
+.contact-card a.c { border-color: rgba(255,244,230,.18); } .contact-card a.c:hover { border-color: var(--amber); background: rgba(251,191,36,.08); }
+.contact-card a.c svg { color: var(--amber); }
+
+/* CTA band */
+.cta { background: radial-gradient(70% 90% at 85% 15%, rgba(245,158,11,.55), transparent 60%), radial-gradient(70% 90% at 15% 90%, rgba(225,29,116,.6), transparent 65%), linear-gradient(135deg, #3b0a2a, #5b1043); }
+
+/* Section backgrounds: soft tints instead of plain white */
+.paper { background: linear-gradient(180deg, #fff 0%, #fff5f8 100%); }
+
+/* Inner pages, forms and account area */
+.input { border-color: var(--line); } .input:focus { outline-color: var(--rose); }
+.check input { accent-color: var(--rose); }
+.estimate .box { background: linear-gradient(160deg, #3b0a2a, #5b1043); }
+.estimate .total b { color: var(--amber); }
+.badge.gold { background: var(--grad); color: #fff; } .badge.black { background: var(--plum); }
+.notice { border-left-color: var(--marigold); }
+.timeline li::before { background: var(--rose); }
+.auth-tab.is-active { border-bottom-color: var(--rose); }
+.svc { border-top-color: var(--plum); }
+.day.available:hover { outline-color: var(--rose); } .day.booked { background: var(--plum); } .day.blocked { background: rgba(59,10,42,.8); }
+.steps .n { color: var(--rose); }
+.index a:hover { border-color: var(--rose); } .index a:hover .name { color: var(--rose); }
+.hero .eyebrow { color: var(--amber); }
+.estimate .box h2, .estimate .box h3, .plan.featured h3, .rating-big h2 { color: var(--bone); }
+.estimate .btn-gold { box-shadow: 0 10px 26px rgba(214,36,110,.35); }
+
+/* =====================================================================
+   Patterns from leading wedding studios: photo mosaic, stories,
+   cities, press, Instagram, quick enquiry, mobile action bar
+   ===================================================================== */
+/* Hero with a photo mosaic (used when portfolio photos exist and no single cover photo) */
+.hero.has-mosaic { align-items: center; }
+@media (min-width: 60rem) { .hero.has-mosaic .hero-title { max-width: 34rem; font-size: clamp(2.8rem, 5.2vw, 5rem); } .hero.has-mosaic .lead, .hero.has-mosaic .trust { max-width: 34rem; } }
+.mosaic { display: none; }
+@media (min-width: 60rem) {
+  .mosaic { display: grid; position: absolute; right: max(1.25rem, calc((100% - 76rem) / 2)); top: 6.5rem; bottom: 3.5rem; width: min(44vw, 38rem);
+    grid-template-columns: 1.2fr 1fr; grid-template-rows: 1fr 1fr; gap: .75rem; z-index: 1; animation: rise 1s cubic-bezier(.2,.7,.2,1) .3s both; }
+  .mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .mosaic img:first-child { grid-row: span 2; }
+  .mosaic img:nth-child(4) { display: none; }
+}
+@media (max-width: 59.99rem) { .hero.has-mosaic .hero-bg .grain { display: none; } }
+
+/* Cities we cover: gentle scrolling strip */
+.areas { overflow: hidden; background: var(--grad); color: #fff; padding-block: .85rem; }
+.areas-track { display: flex; gap: 2.5rem; width: max-content; animation: marquee 30s linear infinite; font-weight: 500; letter-spacing: .02em; }
+.areas-track span { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.areas:hover .areas-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .areas-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; padding-inline: 1rem; } .areas-track span[aria-hidden] { display: none; } }
+
+/* Wedding stories */
+.stories { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.story { display: flex; flex-direction: column; background: var(--paper); border-radius: calc(var(--radius) + 2px); overflow: hidden; box-shadow: var(--shadow); text-decoration: none; transition: transform .3s, box-shadow .3s; }
+a.story:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.story .cover { aspect-ratio: 4 / 5; overflow: hidden; background: var(--bone-deep); }
+.story .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s; } a.story:hover .cover img { transform: scale(1.05); }
+.story .cover.ph { display: grid; place-items: center; } .story .cover.ph span { font-family: var(--display); font-size: 6rem; color: rgba(255,255,255,.85); }
+.story .ph0 { background: linear-gradient(150deg, #d6246e, #5b1043); } .story .ph1 { background: linear-gradient(150deg, #f59e0b, #e11d74); } .story .ph2 { background: linear-gradient(150deg, #0d9488, #3b0a2a); }
+.story .body { padding: 1.25rem 1.4rem 1.5rem; display: grid; gap: .4rem; }
+.story .meta { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
+.story h3 { font-size: 1.6rem; color: var(--plum); }
+.story .more { color: var(--rose); font-weight: 500; font-size: .92rem; display: inline-flex; gap: .4rem; align-items: center; margin-top: .25rem; }
+
+/* Featured in / awards */
+.press { padding-block: 1rem clamp(3rem, 6vw, 4.5rem); text-align: center; }
+.press .eyebrow { justify-content: center; }
+.press ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 2.5rem; }
+.press li { font-family: var(--display); font-size: clamp(1.15rem, 2.2vw, 1.5rem); color: var(--smoke); opacity: .85; }
+.press a { text-decoration: none; } .press a:hover { color: var(--rose); }
+
+/* Instagram band */
+.insta { display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem 1.6rem; border-radius: calc(var(--radius) + 4px); text-decoration: none;
+  background: linear-gradient(110deg, #fdf2f8, #fff7ed); border: 1px solid #fbcfe8; transition: transform .25s, box-shadow .25s; }
+.insta:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.insta > span:nth-child(2) { display: grid; flex: 1; } .insta b { font-size: 1.1rem; color: var(--plum); }
+.insta-ico { width: 3.2rem; height: 3.2rem; border-radius: 1rem; display: grid; place-items: center; color: #fff; background: linear-gradient(45deg, #f59e0b, #e11d74 50%, #7c3aed); flex: none; }
+.insta-ico svg.i { width: 1.6rem; height: 1.6rem; } .insta .arrow { color: var(--rose); }
+
+/* Quick enquiry inside the contact card */
+.quick { display: grid; gap: .6rem; }
+.quick .input { background: rgba(255,255,255,.96); border-color: transparent; }
+.quick .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.quick .btn { width: 100%; margin-top: .25rem; }
+.quick .qerr { color: #fecdd3; font-size: .9rem; }
+
+/* Mobile bottom action bar (phones only) */
+.mbar { display: none; }
+@media (max-width: 47.99rem) {
+  .mbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(42,7,32,.97); backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(251,191,36,.2); padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); }
+  .mbar a { display: grid; justify-items: center; gap: .15rem; padding: .35rem 0; color: var(--bone); text-decoration: none; font-size: .72rem; font-weight: 500; border-radius: 12px; }
+  .mbar a svg.i { width: 1.35rem; height: 1.35rem; }
+  .mbar a.go { background: var(--grad); color: #fff; margin-inline: .25rem; }
+  .wa-float { display: none; }
+  #site-footer { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); background: #1a0414; }
+}
+@media print { .mbar { display: none; } }

@@ -71,7 +71,7 @@ try {
           <p class="small" style="margin-top:1.25rem;color:rgba(237,230,217,.7)">This amount is an estimate. Final pricing is confirmed through the official quotation.</p></div>
         <div class="hp" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <p id="error" class="alert" role="alert" hidden style="margin-top:1.25rem"></p>
-        <button class="btn btn-solid" id="submit" type="submit" style="width:100%;margin-top:1.25rem">Send booking request</button>
+        <button class="btn btn-gold" id="submit" type="submit" style="width:100%;margin-top:1.25rem">Send booking request</button>
         <p class="muted small" style="margin-top:.75rem">No payment is taken online. We reply with an itemised quotation.</p>
       </aside>
     </form>

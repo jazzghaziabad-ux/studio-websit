@@ -1,4 +1,4 @@
-import { html, mount, renderShell, getServices, getPackages, getPublicReviews, getReviewStats, sText, sArr, safeUrl, setMeta, addJsonLd, pageError, CONFIG } from "../core.js";
+import { html, raw, mount, renderShell, getServices, getPackages, getPublicReviews, getReviewStats, sText, sArr, safeUrl, setMeta, addJsonLd, pageError, CONFIG } from "../core.js";
 import { serviceCards, planCards, reviewList, faqList, videoEmbed, gallery, stars } from "../components.js";
 import { icon } from "../icons.js";
 
@@ -36,13 +36,20 @@ try {
   const logo = safeUrl(sText(s, "logo_url")) || "assets/logo.png";
   const rated = stats.review_count > 0 && stats.average_rating != null;
   const WHY_ICONS = ["camera", "receipt", "clock", "film", "lock", "calendar", "heart", "users"];
+  const stories = sArr(s, "featured_stories").filter((x) => x && x.title).slice(0, 6);
+  const areas = sArr(s, "service_areas").length ? sArr(s, "service_areas") : ["Ghaziabad", "Noida", "Delhi", "Gurugram", "Meerut", "Destination weddings"];
+  const press = sArr(s, "press_mentions").filter((x) => x && (x.name || typeof x === "string"));
+  const ig = safeUrl(sText(s, "social_instagram"));
+  const igHandle = ig ? (ig.replace(/\/+$/, "").split("/").pop() || "") : "";
+  const mosaic = !hero && photos.length >= 3 ? photos.slice(0, 4) : [];
   const photoSvc = services.filter((x) => x.category === "photography");
   const videoSvc = services.filter((x) => x.category === "videography");
 
   mount("#main", html`
-    <section class="hero">
+    <section class="hero ${mosaic.length ? "has-mosaic" : ""}">
       <div class="hero-bg">${hero ? html`<img src="${hero}" alt="" fetchpriority="high">` : html`<div class="grain"></div>`}</div>
-      ${hero ? "" : html`<img class="hero-mark" src="${logo}" alt="">`}
+      ${hero || mosaic.length ? "" : html`<img class="hero-mark" src="${logo}" alt="">`}
+      ${mosaic.length ? html`<div class="mosaic" aria-hidden="true">${mosaic.map((p, i) => html`<img src="${safeUrl(p.url)}" alt="" ${i === 0 ? raw('fetchpriority="high"') : raw('loading="lazy"')}>`)}</div>` : ""}
       <div class="wrap hero-inner">
         <p class="eyebrow">Wedding photography & films${city ? ` · ${city}` : ""}</p>
         <h1 class="hero-title">${sText(s, "hero_heading")}</h1>
@@ -60,6 +67,8 @@ try {
         </div>
       </div>
     </section>
+
+    <div class="areas" aria-label="Cities we cover"><div class="areas-track">${[...areas, ...areas].map((a, i) => html`<span ${i >= areas.length ? raw('aria-hidden="true"') : ""}>${icon("pin")} ${a}</span>`)}</div></div>
 
     <section class="wrap section about reveal">
       <div>
@@ -85,6 +94,23 @@ try {
       </div>
     </div></section>
 
+    ${stories.length ? html`<section class="section"><div class="wrap">
+      <div class="sec-head reveal"><div><p class="eyebrow">Wedding stories</p><h2>Real couples, real celebrations</h2>
+        <p>A few of the weddings we have had the joy of telling — every one different, every one theirs.</p></div>
+        <a class="btn btn-line" href="portfolio.html">See more work ${icon("arrow")}</a></div>
+      <div class="stories">${stories.map((st, i) => {
+        const cover = safeUrl(st.cover);
+        const link = safeUrl(st.link);
+        const inner = html`<div class="cover ${cover ? "" : `ph ph${i % 3}`}">${cover ? html`<img src="${cover}" alt="${st.title}" loading="lazy">` : html`<span>${String(st.title).slice(0, 1)}</span>`}</div>
+          <div class="body"><p class="meta">${[st.place, st.year].filter(Boolean).join(" · ")}</p><h3>${st.title}</h3>${st.text ? html`<p class="muted">${st.text}</p>` : ""}
+          ${link ? html`<span class="more">View story ${icon("arrow")}</span>` : ""}</div>`;
+        return link ? html`<a class="story reveal" href="${link}" ${raw(/^https?:/.test(link) ? 'target="_blank" rel="noopener"' : "")}>${inner}</a>` : html`<article class="story reveal">${inner}</article>`;
+      })}</div></div></section>` : ""}
+
+    ${press.length ? html`<section class="press wrap reveal"><p class="eyebrow">Featured in & awards</p><ul>${press.map((x) => {
+      const n = typeof x === "string" ? x : x.name; const u = typeof x === "string" ? "" : safeUrl(x.url);
+      return html`<li>${u ? html`<a href="${u}" target="_blank" rel="noopener">${n}</a>` : n}</li>`; })}</ul></section>` : ""}
+
     ${featured.length ? html`<section class="section"><div class="wrap">
       <div class="sec-head center reveal" style="justify-content:center"><div><p class="eyebrow">Packages</p><h2>Simple, honest pricing</h2>
         <p style="margin-inline:auto">Starting prices for our most-booked packages. Your final price is confirmed in a written quotation — no surprises on the day.</p></div></div>
@@ -98,6 +124,9 @@ try {
 
     ${photos.length ? html`<section class="wrap section"><div class="sec-head reveal"><div><p class="eyebrow">Portfolio</p><h2>Recent work</h2></div>
       <a class="btn btn-line" href="portfolio.html">Open the portfolio ${icon("arrow")}</a></div><div class="reveal">${gallery(photos)}</div></section>` : ""}
+
+    ${ig ? html`<section class="wrap" style="padding-bottom:clamp(3rem,6vw,5rem)"><a class="insta reveal" href="${ig}" target="_blank" rel="noopener">
+      <span class="insta-ico">${icon("instagram")}</span><span><b>Follow our latest weddings on Instagram</b><span class="muted">${igHandle ? `@${igHandle}` : "See new stories every week"}</span></span><span class="arrow">${icon("arrow")}</span></a></section>` : ""}
 
     ${videos.length ? html`<section id="films" class="dark section"><div class="wrap"><div class="sec-head reveal"><div><p class="eyebrow">Films</p><h2>Watch our stories</h2></div></div>
       <div class="grid2 reveal">${videos.map(videoEmbed)}</div></div></section>` : ""}
@@ -119,7 +148,17 @@ try {
       <div class="reveal"><p class="eyebrow">FAQ</p><h2>Questions, answered</h2><div style="margin-top:2rem">${faqList(faq)}</div>
         <a class="link" style="display:inline-block;margin-top:1.5rem" href="faq.html">All questions</a></div>
       <aside class="contact-card reveal"><p class="eyebrow" style="margin:0">Talk to us</p><h3>Planning a wedding or event?</h3>
-        <p style="color:rgba(237,230,217,.75)">Call or message us with your date and we will help you plan the coverage.</p>
+        <p style="color:rgba(237,230,217,.75)">Share your date and we will reply with availability and a quotation.</p>
+        <form id="quick" class="quick" novalidate>
+          <input class="input" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
+          <input class="input" name="phone" type="tel" inputmode="tel" placeholder="Mobile number" autocomplete="tel" required aria-label="Mobile number">
+          <div class="two"><input class="input" name="date" type="date" aria-label="Event date"><select class="input" name="event" aria-label="Event type">
+            ${["Wedding", "Pre-wedding shoot", "Engagement", "Birthday / family", "Corporate event", "Other"].map((o) => html`<option>${o}</option>`)}</select></div>
+          <input class="input" name="city" placeholder="City / venue" aria-label="City or venue">
+          <p class="qerr" role="alert" hidden></p>
+          <button class="btn btn-gold">${waLink ? html`${icon("whatsapp")} Send on WhatsApp` : html`Continue to booking ${icon("arrow")}`}</button>
+        </form>
+        <p class="small" style="color:rgba(255,244,230,.6);text-align:center">or reach us directly</p>
         ${waLink ? html`<a class="c" href="${waLink}" target="_blank" rel="noopener">${icon("whatsapp")}<span><small>WhatsApp</small>Chat with us</span></a>` : ""}
         ${phone ? html`<a class="c" href="tel:${phone.replace(/\s/g, "")}">${icon("phone")}<span><small>Call</small>${phone}</span></a>` : ""}
         ${email ? html`<a class="c" href="mailto:${email}">${icon("mail")}<span><small>Email</small>${email}</span></a>` : ""}
@@ -131,5 +170,20 @@ try {
       <div><p class="eyebrow">Your date is waiting</p><h2>Tell us the date. We will hold the light.</h2></div>
       <div class="btn-row"><a class="btn btn-gold" href="book.html">Book now ${icon("arrow")}</a><a class="btn btn-ghost-light" href="availability.html">Check availability</a></div>
     </div></section>`);
+  const quick = document.getElementById("quick");
+  quick?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = quick.elements; const v = (n) => f.namedItem(n).value.trim();
+    const err = quick.querySelector(".qerr");
+    if (v("name").length < 2 || v("phone").replace(/\D/g, "").length < 10) { err.hidden = false; err.textContent = "Please enter your name and a 10-digit mobile number."; return; }
+    err.hidden = true;
+    const date = v("date") ? new Date(`${v("date")}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "not fixed yet";
+    if (waLink) {
+      const text = `Hi ${name}! I'm ${v("name")} (${v("phone")}).\nEvent: ${v("event")}\nDate: ${date}\nCity/venue: ${v("city") || "—"}\nPlease share availability and packages.`;
+      window.open(`${waLink}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    } else {
+      location.href = `book.html${v("date") ? `?date=${encodeURIComponent(v("date"))}` : ""}`;
+    }
+  });
   if (CONFIG.supabaseAnonKey.startsWith("PASTE")) console.warn("Set supabaseAnonKey in assets/config.js");
 } catch (err) { pageError("#main", err); }
