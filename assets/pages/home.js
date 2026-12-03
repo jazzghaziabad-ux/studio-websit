@@ -1,5 +1,5 @@
 import { html, raw, accent, plain, mount, renderShell, getServices, getPackages, getPublicReviews, getReviewStats, sText, sArr, safeUrl, setMeta, addJsonLd, pageError, CONFIG } from "../core.js";
-import { serviceCards, planCards, reviewList, faqList, videoEmbed, gallery, stars } from "../components.js";
+import { serviceCards, planCards, mapInfo, mapCard, reviewList, faqList, videoEmbed, gallery, stars } from "../components.js";
 import { icon } from "../icons.js";
 
 const STEPS = [
@@ -165,6 +165,10 @@ try {
         ${sText(s, "business_address") ? html`<p style="display:flex;gap:.6rem;color:rgba(237,230,217,.7);font-size:.95rem">${icon("pin")}${sText(s, "business_address")}</p>` : ""}
       </aside>
     </section>
+
+    ${mapInfo(s, sText, safeUrl) ? html`<section class="wrap" style="padding-bottom:clamp(3rem,6vw,5rem)">
+      <div class="sec-head reveal"><div><p class="eyebrow">Visit us</p><h2>Find our studio</h2></div></div>
+      <div class="reveal">${mapCard(mapInfo(s, sText, safeUrl), sText(s, "business_address"))}</div></section>` : ""}
 
     <section class="wrap" style="padding-bottom:clamp(4rem,8vw,6rem)"><div class="cta reveal">
       <div><p class="eyebrow">Your date is waiting</p><h2>Tell us the date. We will hold the ${raw('<span class="script">light</span>')}.</h2></div>

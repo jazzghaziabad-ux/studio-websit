@@ -670,7 +670,7 @@ ACTIONS.setSkills = async (f, d) => {
 // ---------------------------------------------------------------------------
 const SETTING_GROUPS = [
   ["Business and website", (k) => k.startsWith("business_") || k.startsWith("social_") || ["site_url", "admin_notification_email"].includes(k)],
-  ["Homepage content", (k) => ["hero_heading", "hero_subheading", "hero_image_url", "about_heading", "about_text", "why_choose_us", "faq", "portfolio_images", "featured_videos", "featured_stories", "service_areas", "press_mentions", "logo_url"].includes(k)],
+  ["Homepage content", (k) => ["hero_heading", "hero_subheading", "hero_image_url", "about_heading", "about_text", "why_choose_us", "faq", "portfolio_images", "featured_videos", "featured_stories", "service_areas", "press_mentions", "logo_url", "google_maps_url", "map_query"].includes(k)],
   ["Policies", (k) => k.startsWith("policy_")],
   ["Downloads and media", (k) => k.startsWith("download_") || k.includes("mime") || k.startsWith("max_") || k.includes("albums") || ["preview_before_payment", "originals_require", "repeat_download_counts"].includes(k)],
   ["Bookings, quotations and tax", () => true],

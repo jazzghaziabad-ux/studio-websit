@@ -600,3 +600,16 @@ blockquote { font-style: italic; font-weight: 500; font-size: 1.45rem; }
 .sec-head p.eyebrow, p.eyebrow { font-size: clamp(1.7rem, 2.6vw, 2.1rem); margin-top: 0; max-width: none; color: var(--rose); }
 .dark .sec-head p.eyebrow, .dark p.eyebrow, .contact-card p.eyebrow, .cta p.eyebrow { color: var(--amber); }
 .hero p.eyebrow { font-size: .78rem; color: var(--amber); }
+
+/* Google Map */
+.map-card { border-radius: calc(var(--radius) + 4px); overflow: hidden; background: var(--paper); box-shadow: var(--shadow); border: 1px solid rgba(243,217,196,.9); }
+.map-card iframe { display: block; width: 100%; height: clamp(18rem, 40vw, 26rem); border: 0; filter: saturate(1.05); }
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; padding: 1rem 1.25rem; }
+.map-bar > span { display: inline-flex; gap: .5rem; align-items: center; color: var(--smoke); } .map-bar svg.i { color: var(--rose); }
+/* Contact page */
+.contact-grid { display: grid; gap: 2rem; padding-bottom: 6rem; } @media (min-width: 56rem) { .contact-grid { grid-template-columns: 1fr 1.5fr; align-items: start; } }
+.contact-list { display: grid; gap: .85rem; }
+.contact-list .tile { flex-direction: row; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; }
+.contact-list .tile .ico { margin: 0; flex: none; }
+.contact-list small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
+.contact-list b { font-weight: 500; color: var(--plum); overflow-wrap: anywhere; }

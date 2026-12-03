@@ -1,17 +1,25 @@
-import { html, mount, renderShell, sText, setMeta, pageError } from "../core.js";
-import { intro } from "../components.js";
+import { html, mount, renderShell, sText, safeUrl, setMeta, pageError } from "../core.js";
+import { intro, mapInfo, mapCard } from "../components.js";
+import { icon } from "../icons.js";
 
 try {
   const { settings: s } = await renderShell("contact");
   setMeta("Contact", "Phone, WhatsApp, email and studio address.");
   const phone = sText(s, "business_phone");
-  const wa = sText(s, "business_whatsapp").replace(/[^0-9]/g, "");
+  let wa = (sText(s, "business_whatsapp") || phone).replace(/[^0-9]/g, "");
+  if (wa.length === 10) wa = `91${wa}`;
   const email = sText(s, "business_email");
-  mount("#main", html`${intro("Contact", "For availability and pricing, the booking page gives you an instant estimate. For anything else, reach us directly.")}
-    <div class="wrap grid2" style="padding-bottom:6rem">
-      <div><h2 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">Phone</h2><a class="link" style="font-size:1.25rem" href="tel:${phone.replace(/\s/g, "")}">${phone}</a>
-        ${wa ? html`<p style="margin-top:.5rem"><a class="link" href="https://wa.me/${wa}" target="_blank" rel="noopener">Message on WhatsApp</a></p>` : ""}</div>
-      <div><h2 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">Email</h2><a class="link" style="font-size:1.25rem" href="mailto:${email}">${email}</a>
-        <h2 style="font-family:var(--sans);font-size:1.1rem;font-weight:500;margin-top:2rem">Studio</h2><p>${sText(s, "business_address")}</p></div>
-      <p><a class="btn btn-solid" href="book.html">Start a booking</a></p></div>`);
+  const address = sText(s, "business_address");
+  const map = mapInfo(s, sText, safeUrl);
+  mount("#main", html`${intro("Contact us", "Tell us your date and city — we will reply with availability and a written quotation. For an instant estimate, use the booking page.")}
+    <div class="wrap contact-grid">
+      <div class="contact-list">
+        ${phone ? html`<a class="tile" href="tel:${phone.replace(/\s/g, "")}"><span class="ico">${icon("phone")}</span><span><small>Call us</small><b>${phone}</b></span></a>` : ""}
+        ${wa.length >= 11 ? html`<a class="tile" href="https://wa.me/${wa}" target="_blank" rel="noopener"><span class="ico">${icon("whatsapp")}</span><span><small>WhatsApp</small><b>Chat with us</b></span></a>` : ""}
+        ${email ? html`<a class="tile" href="mailto:${email}"><span class="ico">${icon("mail")}</span><span><small>Email</small><b>${email}</b></span></a>` : ""}
+        ${address ? html`<a class="tile" href="${map ? map.directions : "#"}" target="_blank" rel="noopener"><span class="ico">${icon("pin")}</span><span><small>Studio</small><b>${address}</b></span></a>` : ""}
+        <a class="btn btn-gold" href="book.html" style="margin-top:.5rem">Start a booking ${icon("arrow")}</a>
+      </div>
+      <div>${mapCard(map, address)}</div>
+    </div>`);
 } catch (err) { pageError("#main", err); }

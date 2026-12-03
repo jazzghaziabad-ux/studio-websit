@@ -14,6 +14,24 @@ export function serviceIndex(services, packages) {
   })}</ul>`;
 }
 
+/** Google Maps: where the studio is. Uses the "map_query" setting, else "<business name>, <address>". */
+export function mapInfo(settings, sText, safeUrl) {
+  const name = sText(settings, "business_name");
+  const q = sText(settings, "map_query") || [name, sText(settings, "business_address")].filter(Boolean).join(", ");
+  if (!q) return null;
+  return {
+    embed: `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`,
+    directions: safeUrl(sText(settings, "google_maps_url")) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,
+  };
+}
+export function mapCard(m, address) {
+  if (!m) return "";
+  return html`<div class="map-card">
+    <iframe src="${m.embed}" title="Map showing our studio location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <div class="map-bar"><span>${icon("pin")} ${address}</span><a class="btn btn-gold btn-sm" href="${m.directions}" target="_blank" rel="noopener">Get directions ${icon("arrow")}</a></div>
+  </div>`;
+}
+
 /** Homepage service cards with icon, one line and starting price. */
 export function serviceCards(services, packages) {
   return html`<div class="cards">${services.map((s) => {
