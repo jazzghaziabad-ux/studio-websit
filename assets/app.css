@@ -613,3 +613,4 @@ blockquote { font-style: italic; font-weight: 500; font-size: 1.45rem; }
 .contact-list .tile .ico { margin: 0; flex: none; }
 .contact-list small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
 .contact-list b { font-weight: 500; color: var(--plum); overflow-wrap: anywhere; }
+.map-bar .btn-row { gap: .5rem; } @media (max-width: 40rem) { .map-bar .btn-row, .map-bar .btn-row .btn { width: 100%; } }

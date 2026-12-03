@@ -21,6 +21,9 @@ export function mapInfo(settings, sText, safeUrl) {
   if (!q) return null;
   return {
     embed: `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`,
+    // Opens Google Maps navigation from the visitor's current location to the studio.
+    route: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`,
+    // The studio's Google listing (reviews, photos, hours), or a map search as a fallback.
     directions: safeUrl(sText(settings, "google_maps_url")) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,
   };
 }
@@ -28,7 +31,9 @@ export function mapCard(m, address) {
   if (!m) return "";
   return html`<div class="map-card">
     <iframe src="${m.embed}" title="Map showing our studio location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    <div class="map-bar"><span>${icon("pin")} ${address}</span><a class="btn btn-gold btn-sm" href="${m.directions}" target="_blank" rel="noopener">Get directions ${icon("arrow")}</a></div>
+    <div class="map-bar"><span>${icon("pin")} ${address}</span>
+      <span class="btn-row"><a class="btn btn-line btn-sm" href="${m.directions}" target="_blank" rel="noopener">View on Google Maps</a>
+      <a class="btn btn-gold btn-sm" href="${m.route}" target="_blank" rel="noopener">${icon("pin")} Get directions</a></span></div>
   </div>`;
 }
 

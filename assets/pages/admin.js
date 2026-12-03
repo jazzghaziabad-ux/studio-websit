@@ -679,7 +679,35 @@ async function settings() {
   if (!isSuper) return layout("settings", "Settings", html`<p class="notice">Only a super administrator can change settings.</p>`);
   const list = await rows(sb.from("settings").select("key, value, description, is_public, updated_at").order("key"));
   const used = new Set();
+  const cur = Object.fromEntries(list.map((r) => [r.key, r.value]));
+  const str = (k) => (typeof cur[k] === "string" ? cur[k] : "");
+  const pin = str("map_query") || [str("business_name"), str("business_address")].filter(Boolean).join(", ");
   return layout("settings", "Settings", html`
+    <section class="card" style="margin-bottom:2.5rem;border-radius:14px">
+      ${h2("Studio location & map")}
+      <p class="muted small" style="margin:.35rem 0 1rem">Shown on the Contact page and homepage. Plain text — no quotes needed.</p>
+      <form data-action="saveLocation" id="loc" class="form-grid" style="gap:1rem">
+        <div class="form-grid two">
+          <label class="field span2"><span>Studio address</span><textarea class="input" name="business_address" rows="2" style="min-height:3.5rem" placeholder="9B, F-20, Madhuban Bapudham, Sadarpur, Ghaziabad, Uttar Pradesh 201013">${str("business_address")}</textarea></label>
+          <label class="field"><span>City</span><input class="input" name="business_city" value="${str("business_city")}" placeholder="Ghaziabad"></label>
+          <label class="field"><span>Google Maps link <small>(Maps → your business → Share → Copy link)</small></span>
+            <input class="input" name="google_maps_url" type="url" value="${str("google_maps_url")}" placeholder="https://maps.app.goo.gl/…"></label>
+          <label class="field span2"><span>Map pin <small>(your business name and area exactly as Google Maps shows it)</small></span>
+            <input class="input" name="map_query" value="${str("map_query")}" placeholder="Jazz Photography, Madhuban Bapudham, Ghaziabad 201013"></label>
+        </div>
+        <div>
+          <iframe id="loc-preview" title="Map preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            style="width:100%;height:18rem;border:0;border-radius:12px;background:var(--bone-deep)"
+            src="${pin ? `https://www.google.com/maps?q=${encodeURIComponent(pin)}&z=15&output=embed` : "about:blank"}"></iframe>
+          <p class="muted small" style="margin-top:.4rem">Preview updates as you type the map pin. If the pin is in the wrong place, use the exact name shown on Google Maps.</p>
+        </div>
+        <div class="btn-row" style="align-items:center">
+          <button class="btn btn-solid btn-sm">Save location</button>
+          <a class="btn btn-line btn-sm" id="loc-open" target="_blank" rel="noopener" href="${str("google_maps_url") || "#"}">Open map link</a>
+          <a class="btn btn-line btn-sm" id="loc-route" target="_blank" rel="noopener" href="${pin ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pin)}` : "#"}">Test directions</a>
+        </div>${msg}
+      </form>
+    </section>
     <p class="measure muted" style="margin-bottom:2rem">Values are JSON: text in double quotes (<code>"My Studio"</code>), numbers plain (<code>5</code>), switches <code>true</code> / <code>false</code>.
       Lists such as <code>faq</code> use <code>[{"q":"Question?","a":"Answer."}]</code>. Settings marked public appear on the website.</p>
     ${SETTING_GROUPS.map(([title, match]) => {
@@ -694,6 +722,44 @@ async function settings() {
       </details></li>`)}</ul></section>` : "";
     })}`);
 }
+const LOCATION_KEYS = ["business_address", "business_city", "google_maps_url", "map_query"];
+ACTIONS.saveLocation = async (f) => {
+  const url = val(f, "google_maps_url");
+  if (url && !/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/i.test(url)) {
+    fail("The map link should be a Google Maps link, e.g. https://maps.app.goo.gl/…");
+  }
+  if (val(f, "business_address").length < 5) fail("Enter the studio address.");
+  const missing = [];
+  for (const key of LOCATION_KEYS) {
+    const value = val(f, key);
+    const now = new Date().toISOString();
+    const data = await db(sb.from("settings").update({ value, updated_by: profile.id, updated_at: now }).eq("key", key).select("key"));
+    if (!data?.length) {
+      // Setting not created yet: create it (super administrators only).
+      const { error } = await sb.from("settings").insert({ key, value, is_public: true, updated_by: profile.id, updated_at: now });
+      if (error) missing.push(key);
+    }
+  }
+  if (missing.length) fail(`Not saved: ${missing.join(", ")}. Run jazz-map-settings.sql once in Supabase, then try again.`);
+  return "Location saved. The website map now uses it.";
+};
+// Live map preview while typing in the location form.
+let locTimer;
+document.addEventListener("input", (e) => {
+  const form = e.target.closest?.("#loc");
+  if (!form) return;
+  clearTimeout(locTimer);
+  locTimer = setTimeout(() => {
+    const pin = val(form, "map_query") || val(form, "business_address");
+    const frame = $("#loc-preview");
+    if (frame && pin) frame.src = `https://www.google.com/maps?q=${encodeURIComponent(pin)}&z=15&output=embed`;
+    const route = $("#loc-route");
+    if (route && pin) route.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pin)}`;
+    const open = $("#loc-open");
+    if (open) open.href = val(form, "google_maps_url") || "#";
+  }, 600);
+});
+
 ACTIONS.saveSetting = async (f, d) => {
   let value;
   try { value = JSON.parse(val(f, "value")); } catch { fail('Not valid JSON. Text needs double quotes, e.g. "My Studio".'); }
